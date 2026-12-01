@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Tính Lương</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #f3f4f6; padding: 15px; max-width: 900px; margin: 0 auto; }
+        h1 { text-align: center; color: #222; font-size: 22px; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+        .box { background: #fff; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        h3 { color: #2563eb; margin-bottom: 12px; font-size: 16px; }
+        label { display: block; margin: 8px 0 4px; font-size: 14px; color: #333; }
+        input { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 15px; margin-bottom: 5px; }
+        button { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 17px; font-weight: bold; margin: 10px 0; cursor: pointer; }
+        .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .result { font-weight: bold; color: #d32f2f; }
+        .total-row { font-weight: bold; font-size: 16px; border-top: 2px solid #ddd; padding-top: 10px; margin-top: 5px; }
+        .total-amount { color: #2e7d32; font-size: 18px; }
+        .highlight { background: #f0f7ff; padding: 8px; border-radius: 4px; margin: 6px 0; }
+    </style>
+</head>
+<body>
+<h1>💰 TÍNH LƯƠNG NHÂN VIÊN</h1>
+
+<div class="grid">
+    <!-- CỘT 1: THÔNG TIN CƠ BẢN -->
+    <div class="box">
+        <h3>📌 Thông tin cơ bản</h3>
+        
+        <label>Lương cơ bản</label>
+        <input type="text" id="luongCB" oninput="dinhDangSo(this)" placeholder="Nhập số tiền">
+        
+        <label>Phụ cấp môi trường</label>
+        <input type="text" id="pcMT" oninput="dinhDangSo(this)" value="0">
+        
+        <label>Phụ cấp trách nhiệm</label>
+        <input type="text" id="pcTN" oninput="dinhDangSo(this)" value="0">
+        
+        <label>Hỗ trợ xăng</label>
+        <input type="text" id="hoTroXang" oninput="dinhDangSo(this)" value="0">
+        
+        <label>Hỗ trợ nhà ở</label>
+        <input type="text" id="hoTroNhaO" oninput="dinhDangSo(this)" value="0">
+        
+        <label>Phụ cấp khác</label>
+        <input type="text" id="phuCapKhac" oninput="dinhDangSo(this)" value="0">
+        
+        <label>Tiền chuyên cần</label>
+        <input type="text" id="tienChuyenCan" oninput="dinhDangSo(this)" value="0">
+    </div>
+
+    <!-- CỘT 2: NGÀY CÔNG & TĂNG CA -->
+    <div class="box">
+        <h3>📌 Ngày công & Tăng ca</h3>
+        
+        <label>Số ngày công của tháng</label>
+        <input type="text" id="soNgayCongThang" placeholder="VD: 26">
+        
+        <label>Số ngày đi làm ca ngày hoặc HC</label>
+        <input type="text" id="soNgayCaNgayHC" oninput="capNhatTongNgay()" placeholder="VD: 24.5">
+        
+        <label>Số ngày đi làm ca đêm</label>
+        <input type="text" id="soNgayCaDem" oninput="capNhatTongNgay()" placeholder="VD: 2">
+        
+        <div class="highlight">
+            <strong>Tổng ngày đi làm thực tế: <span id="ngayThucTe" style="color:#2563eb">0</span> ngày</strong>
+        </div>
+        
+        <label>Số ngày đi làm chủ nhật 8T</label>
+        <input type="text" id="cn8gio" value="0">
+        
+        <label>Số ngày đi làm chủ nhật 11T</label>
+        <input type="text" id="cn11gio" value="0">
+        
+        <hr style="border:none;border-top:1px solid #eee;margin:10px 0">
+        
+        <label>Số giờ tăng ca 1.5</label>
+        <input type="text" id="tc15" value="0">
+        
+        <label>Số giờ tăng ca 2.7</label>
+        <input type="text" id="tc27" value="0">
+        
+        <label>Số giờ tăng ca 2 - ca đêm</label>
+        <input type="text" id="tc2CaDem" value="0">
+        
+        <label>Số giờ tăng ca 2 - chủ nhật</label>
+        <input type="text" id="tc2ChuNhat" value="0">
+    </div>
+</div>
+
+<button onclick="tinhLuong()">📊 TÍNH LƯƠNG</button>
+
+<!-- KẾT QUẢ TÍNH TOÁN -->
+<div class="box">
+    <h3>📋 Chi tiết tính toán</h3>
+    
+    <div class="row"><span>Lương đóng BHXH:</span><span id="r-luongDongBHXH" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền kỹ năng:</span><span id="r-tienKyNang" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền tăng ca 1 giờ:</span><span id="r-tc1gio" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền phụ cấp ca đêm:</span><span id="r-pcCaDem" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền tăng ca 1.5:</span><span id="r-tc15" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền tăng ca 2:</span><span id="r-tc2" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền tăng ca 2.7:</span><span id="r-tc27" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền cơm:</span><span id="r-tienCom" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền BHXH (10.5%):</span><span id="r-bhxh" class="result">0 đ</span></div>
+    <div class="row"><span>Tiền công đoàn (0.5%):</span><span id="r-congdoan" class="result">0 đ</span></div>
+    
+    <div class="row total-row">
+        <span>TỔNG LƯƠNG:</span>
+        <span id="tongLuong" class="result total-amount">0 đ</span>
+    </div>
+</div>
+
+<script>
+// === ĐỊNH DẠNG SỐ TIỀN CÓ DẤU PHẨY KHI NHẬP ===
+function dinhDangSo(input) {
+    let value = input.value.replace(/[^0-9.]/g, '');
+    if (value === '') return;
+    let parts = value.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    input.value = parts.join('.');
+}
+
+// === CHUYỂN CHUỖI CÓ DẤU PHẨY THÀNH SỐ ===
+function laySo(id) {
+    var s = document.getElementById(id).value.trim();
+    if (s === '') return 0;
+    s = s.replace(/,/g, '');
+    return parseFloat(s) || 0;
+}
+
+// === ĐỊNH DẠNG HIỂN THỊ KẾT QUẢ ===
+function formatTien(n) {
+    return n.toLocaleString('en-US') + ' đ';
+}
+
+// === CẬP NHẬT TỔNG NGÀY THỰC TẾ ===
+function capNhatTongNgay() {
+    var caNgayHC = laySo('soNgayCaNgayHC');
+    var caDem = laySo('soNgayCaDem');
+    var tong = caNgayHC + caDem;
+    document.getElementById('ngayThucTe').textContent = tong;
+}
+
+// === HÀM TÍNH LƯƠNG CHÍNH ===
+function tinhLuong() {
+    // Lấy dữ liệu
+    var luongCB = laySo('luongCB');
+    var pcMT = laySo('pcMT');
+    var pcTN = laySo('pcTN');
+    var hoTroXang = laySo('hoTroXang');
+    var hoTroNhaO = laySo('hoTroNhaO');
+    var phuCapKhac = laySo('phuCapKhac');
+    var chuyenCan = laySo('tienChuyenCan');
+    
+    var soNgayCongThang = laySo('soNgayCongThang');
+    var soNgayCaNgayHC = laySo('soNgayCaNgayHC');
+    var soNgayCaDem = laySo('soNgayCaDem');
+    var ngayThucTe = soNgayCaNgayHC + soNgayCaDem;
+    
+    var cn8gio = laySo('cn8gio');
+    var cn11gio = laySo('cn11gio');
+    
+    var tc15 = laySo('tc15');
+    var tc27 = laySo('tc27');
+    var tc2CaDem = laySo('tc2CaDem');
+    var tc2ChuNhat = laySo('tc2ChuNhat');
+
+    // === 1. LƯƠNG ĐÓNG BHXH ===
+    var luongDongBHXH = luongCB + pcMT + pcTN;
+
+    // === 2. TIỀN KỸ NĂNG ===
+    var tienKyNang = 0;
+    if (soNgayCongThang > 0) {
+        tienKyNang = 1000000 - ((1000000 / soNgayCongThang) * (soNgayCongThang - ngayThucTe));
+    }
+
+    // === 3. TIỀN TĂNG CA 1 GIỜ ===
+    var tienTC1gio = 0;
+    if (soNgayCongThang > 0) {
+        tienTC1gio = (luongDongBHXH / soNgayCongThang) / 8;
+    }
+
+    // === 4. PHỤ CẤP CA ĐÊM ===
+    var pcCaDem = 0;
+    if (soNgayCongThang > 0) {
+        pcCaDem = (((luongDongBHXH + hoTroXang + hoTroNhaO) / soNgayCongThang) / 2) * soNgayCaDem;
+    }
+
+    // === 5. TIỀN TĂNG CA ===
+    var tienTC15 = tienTC1gio * tc15 * 1.5;
+    var tienTC2 = tienTC1gio * (tc2CaDem + tc2ChuNhat) * 2;
+    var tienTC27 = tienTC1gio * tc27 * 2.7;
+
+    // === 6. TIỀN CƠM ===
+    var phanThapPhan = ngayThucTe - Math.floor(ngayThucTe);
+    var tienCom;
+    
+    if (phanThapPhan === 0) {
+        // SỐ NGUYÊN
+        tienCom = (ngayThucTe * 35000)
+                + (((tc15 + tc2CaDem) / 3) * 35000)
+                + (cn8gio * 35000)
+                + ((cn11gio * 2) * 35000);
+    } else {
+        // SỐ THẬP PHÂN
+        tienCom = ((ngayThucTe - 0.5) * 35000)
+                + (((tc15 + tc2CaDem) / 3) * 35000)
+                + ((cn11gio * 2) * 35000)
+                + (cn8gio * 35000);
+    }
+
+    // === 7. KHẤU TRỪ ===
+    var tienBHXH = (luongDongBHXH * 10.5) / 100;
+    var tienCongDoan = (0.5 * luongDongBHXH) / 100;
+
+    // === 8. TỔNG LƯƠNG ===
+    var tongLuong = luongDongBHXH + hoTroXang + hoTroNhaO + chuyenCan
+                  + tienKyNang + pcCaDem + tienTC15 + tienTC2 + tienTC27 + tienCom + phuCapKhac
+                  - tienBHXH - tienCongDoan;
+
+    // === HIỂN THỊ KẾT QUẢ ===
+    document.getElementById('r-luongDongBHXH').textContent = formatTien(luongDongBHXH);
+    document.getElementById('r-tienKyNang').textContent = formatTien(tienKyNang);
+    document.getElementById('r-tc1gio').textContent = formatTien(tienTC1gio);
+    document.getElementById('r-pcCaDem').textContent = formatTien(pcCaDem);
+    document.getElementById('r-tc15').textContent = formatTien(tienTC15);
+    document.getElementById('r-tc2').textContent = formatTien(tienTC2);
+    document.getElementById('r-tc27').textContent = formatTien(tienTC27);
+    document.getElementById('r-tienCom').textContent = formatTien(tienCom);
+    document.getElementById('r-bhxh').textContent = formatTien(tienBHXH);
+    document.getElementById('r-congdoan').textContent = formatTien(tienCongDoan);
+    document.getElementById('tongLuong').textContent = formatTien(tongLuong);
+}
+</script>
+</body>
+</html>
